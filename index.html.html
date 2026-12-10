@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>ระบบช่วยตรวจวิเคราะห์จุลชีววิทยา</title>
+<meta name="claude:search" content="เว็บแอปช่วยงานห้องปฏิบัติการจุลชีววิทยา เลือกรหัสตัวอย่าง (N, W, I, M, F, B, Y, IC, P) แล้วแสดงรายการเชื้อที่ต้องตรวจ ขั้นตอนรายวัน อาหารเลี้ยงเชื้อ อุณหภูมิบ่ม และผล biochem พร้อมเช็กลิสต์และแผนงานรายวัน">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f8f7;--card:#fff;--tx:#1b2a26;--mu:#5c6d68;--ac:#0f766e;--ac2:#e6f4f1;--bd:#d5dfdb;--wn:#b45309;--wb:#fff4e0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181a;--card:#182326;--tx:#e6efec;--mu:#9bb0aa;--ac:#4fd1c1;--ac2:#1d3836;--bd:#2c3d40;--wn:#f5b25c;--wb:#3a2c14}}
+:root[data-theme="dark"]{--bg:#10181a;--card:#182326;--tx:#e6efec;--mu:#9bb0aa;--ac:#4fd1c1;--ac2:#1d3836;--bd:#2c3d40;--wn:#f5b25c;--wb:#3a2c14}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "Sarabun","Noto Sans Thai",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.35rem;margin:.2em 0}h2{font-size:1.05rem;margin:1em 0 .4em}
+.mu{color:var(--mu);font-size:.88rem}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:10px 0}
+.codes button{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:12px 6px;cursor:pointer;font:inherit;transition:.15s}
+.codes button:hover{border-color:var(--ac);transform:translateY(-1px)}
+.codes button em{font-style:normal;font-size:1.7rem;line-height:1}
+.codes button b{font-size:1rem}.codes button span{font-size:.74rem;color:var(--mu)}
+.codes button.on{background:var(--ac);border-color:var(--ac);color:#fff}.codes button.on span{color:#e8fffb}
+.card{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:12px;padding:12px 14px;margin:12px 0}
+.hd{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--ac2);border:1px solid var(--bd)}.hd>span{font-size:2rem}.hd h1{margin:0}
+.pg{margin-left:auto;font-style:normal;font-size:.78rem;background:var(--ac2);color:var(--ac);border-radius:99px;padding:1px 10px}
+.tabs{display:flex;gap:6px;margin:14px 0 6px}.tabs button{flex:1;padding:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--ac2);border-color:var(--ac);color:var(--ac);font-weight:600}
+details{border:1px solid var(--bd);border-radius:10px;margin:8px 0;background:var(--card)}
+summary{padding:10px 12px;cursor:pointer;display:flex;gap:8px;align-items:center;font-weight:600}
+summary i{font-weight:400;color:var(--mu);font-size:.85rem}
+.in{padding:0 12px 12px}
+.st{display:flex;gap:8px;padding:5px 0;border-bottom:1px dashed var(--bd)}.st:last-child{border:0}
+.d{background:var(--ac);color:#fff;border-radius:6px;padding:0 7px;font-size:.78rem;height:1.5em;white-space:nowrap;margin-top:2px}
+.st.ok span:last-child{text-decoration:line-through;color:var(--mu)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{border:1px solid var(--bd);padding:4px 8px;text-align:left}th{background:var(--ac2)}
+.tw{overflow-x:auto}
+input[type=text]{font:inherit;padding:6px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);width:100%;box-sizing:border-box}
+.btn{border:1px solid var(--ac);color:var(--ac);background:transparent;border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit}
+@media print{.codes,.tabs,.noprint{display:none}details{display:block}body{background:#fff;color:#000}}
+</style></head><body><main>
+<header class="hd"><span>🧫</span><div><h1>ระบบช่วยตรวจวิเคราะห์จุลชีววิทยา</h1><div class="mu">น้ำ · น้ำแข็ง · นม · อาหาร</div></div></header>
+<h2>เลือกประเภทตัวอย่าง</h2>
+<div class="codes" id="codes"></div>
+<div id="sub"></div>
+<div id="info"></div>
+<div class="tabs noprint"><button id="t1" class="on" onclick="tab(1)">รายการเชื้อ</button><button id="t2" onclick="tab(2)">แผนงานรายวัน</button></div>
+<div id="v1"></div><div id="v2" hidden></div>
+</main>
+<script>
+/* ===== คู่มือแก้ไขข้อมูล =====
+ S    = รหัสตัวอย่าง  รหัส:[ชื่อ, กลุ่มวิธีตรวจ (w/m/f), ไอคอน]
+ PREP = วิธีเก็บ/เตรียมตัวอย่างของแต่ละกลุ่ม
+ G    = กลุ่มวิธีตรวจ → รายชื่อเชื้อ (id ใน O)
+ O    = ข้อมูลเชื้อ: n ชื่อ, m สรุปวิธี, c ขั้นตอน [วัน, ข้อความ] แยกตามกลุ่ม, b ตาราง biochem
+ เพิ่มรหัสใหม่: เพิ่มบรรทัดใน S แล้วเลือกกลุ่ม หรือสร้างกลุ่มใหม่ใน G/PREP
+ หมายเหตุ: B, Y, IC, P ใช้ชุดอาหาร (f) ชั่วคราว (ไม่มีในโฟลว์ชาร์ต)
+          EC น้ำ/นม 41.5°C, อาหาร 44.5°C ตามโฟลว์ชาร์ตแต่ละหน้า
+===== */
+const S={N:['น้ำจุล+เคมี','w','🧪'],W:['น้ำจุล','w','💧'],I:['น้ำแข็ง','w','🧊'],M:['นม','m','🥛'],F:['อาหาร','f','🍱'],B:['เครื่องดื่ม','f','🧃'],Y:['โยเกิร์ต','f','🥣'],IC:['ไอศกรีม','f','🍦'],P:['ภาชนะ','f','🥡']};
+/* วิธีเก็บ/เตรียมตัวอย่าง */
+const PREP={
+w:'เก็บน้ำอย่างน้อย 1,000 ml ใส่ขวด Duran sterile',
+wI:'เก็บน้ำแข็งอย่างน้อย 1,000 ml ใส่ขวด/เหยือก sterile แล้วละลายใน water bath 41.5°C นาน 15 นาที',
+m:'สุ่มนมอย่างน้อย 500 ml ใส่ขวด Duran sterile 500 ml แล้วเจือจางด้วย BPB เป็น 10⁻¹ และ 10⁻²',
+f:'เช็ดปากถุงด้วยสำลีแอลกอฮอล์ → ตักอาหารด้วยช้อน sterile ใส่ beaker 500 ml ให้ได้ 100–250 ml (ถ้าเป็นชิ้นใช้กรรไกร sterile ตัดเล็กๆ) → ชั่ง 50 g ใส่ถุง bag filter → เติม BPB 450 ml (รวม 500 ml) → Bagmixer 2 นาที → ดูด 10 ml ใส่ BPB 90 ml ได้ 10⁻² → ต่อได้ 10⁻³'};
+/* กลุ่มวิธีตรวจ → เชื้อที่ตรวจ (w=น้ำ, m=นมพาสเจอร์ไรส์, mu=นม UHT, f=อาหาร) */
+const G={w:['coli','ecoli','sal','sa'],m:['ecoli','coli_m','bc','sa','tpc','lis','sal'],mu:['ecoli','sa','sa_e','bc','bc_e','tpc','lis','sal'],f:['ecoli','sal','vib','cp','sa','bc','lis','ym']};
+/* ข้อมูลเชื้อแต่ละชนิด (แก้ขั้นตอน/อุณหภูมิ/biochem ได้ที่นี่) */
+const O={
+coli:{n:'Coliform',m:'LST → BGLB',c:{
+w:[[0,'ดูดน้ำ 10 ml ลง LST2X → บ่ม 36°C 24–48 ชม.'],[1,'อ่านผล LST (ขุ่น/แก๊ส) → ใช้ 1 loop full ลง BGLB → บ่ม 35°C 24–48 ชม.'],[2,'อ่านผล BGLB (ขุ่น+แก๊ส) → รายงาน Coliform']],
+}},
+coli_m:{n:'Coliform',m:'TSA + VRBA overlay',c:{
+m:[[0,'ดูดนม undiluted 2 ml ใส่ plate เปล่า 2 plate (plate ละ 1 ml) → pour plate ด้วย TSA ปล่อยทิ้งไว้ ~1.5–2.5 ชม.'],[0,'เท VRBA ทับหน้าอีกชั้น (VRBA เตรียมใหม่ทุกสัปดาห์) → บ่ม 32°C 24 ชม.'],[1,'นับโคโลนี แล้วรายงาน Coliform']]}},
+ecoli:{n:'E. coli',m:'LST → EC → Mac → Biochem',c:{
+w:[[0,'ดูดน้ำ 10 ml ลง LST2X → บ่ม 36°C 24–48 ชม.'],[1,'อ่านผล LST → 1 loop full ลง EC → บ่ม 41.5°C 24–48 ชม.'],[2,'1 loop full streak plate บน Mac → 35°C 24 ชม.'],[3,'เลือก 1 โคโลนีที่สงสัย → Biochem ยืนยัน → รายงาน E. coli']],
+m:[[0,'ดูดนม undiluted และ 10⁻¹ อย่างละ 1 ml ลง LST1X อย่างละ 3 หลอด → บ่ม 36°C 24–48 ชม.'],[1,'อ่านผล LST (ถ้ามีแก๊ส) → 1 loop full ลง EC → บ่ม 41.5°C 24–48 ชม.'],[2,'streak plate บน Mac → 35°C 24 ชม.'],[3,'เลือก 1 โคโลนี → Biochem → รายงาน E. coli']],
+f:[[0,'ใส่ LST1X 9 หลอด (10⁻¹, 10⁻², 10⁻³ ระดับละ 3 หลอด) → ใส่ตัวอย่างหลอดละ 10 ml → บ่ม 35°C 24–48 ชม.'],[1,'อ่าน LST (ไม่มีแก๊ส/ไม่ขุ่น จบ lab) → 1 loop full ลง EC → water bath 44.5°C 48 ชม.'],[2,'อ่าน EC (ไม่มีแก๊สจบ lab) → streak plate บน Mac → 35°C 24 ชม.'],[3,'พบโคโลนีสงสัย → เลือก 1 โคโลนีทำ Biochem → รายงาน E. coli']]},
+b:[['Indole','Tryptone broth 35°C 24 ชม.','+ วงแหวนแดง / − เหลืองปกติ'],['MR','MR-VP 35°C 48 ชม.','+ แดง / − เหลือง'],['VP','MR-VP 35°C 48 ชม.','+ แดง / − ไม่เปลี่ยนสี'],['Citrate','Simmons citrate 35°C 48 ชม.','+ น้ำเงิน / − เขียว'],['Lactose','Lactose broth 35°C 48 ชม.','+ เกิดก๊าซ / − ไม่มีก๊าซ'],['Gram','ย้อมจากโคโลนีบริสุทธิ์','แท่งสีชมพู Gram-negative']]},
+sal:{n:'Salmonella spp.',m:'BPW1X → RVS/MKTTn → XLD/HE → Biochem',c:{
+w:[[0,'กรองน้ำ 100 ml ผ่านกระดาษกรอง 0.45 µm → วางใน BPW1X 50 ml → บ่ม 36°C 18 ชม.']],
+m:[[0,'นม undiluted 25 ml ใส่ BPW1X 225 ml → บ่ม 36°C 18 ชม.']],
+f:[[0,'ตัวอย่าง 25 g ใส่ BPW1X 225 ml → บ่ม 36°C 18 ชม.']]},
+common:[[1,'RVS: BPW1X 100 µl (ไม่ใส่ไอโอดีน) → 41.5°C 24 ชม.  |  MKTTn: เติมไอโอดีน 200 µl แล้วผสม → ใส่ BPW1X 1000 µl → 36°C 24 ชม.'],[2,'1 loop full จาก RVS และ MKTTn streak plate XLD และ HE (แบ่ง plate เป็น 2 ส่วน) → 36°C 24 ชม.'],[3,'พบโคโลนีสงสัย → เลือก 1 โคโลนี ทำ Biochem → รายงาน Salmonella spp.']],
+b:[['TSI slant / butt','36°C 24 ชม.','K = แดง / A = เหลือง'],['Gas','TSI','+ ฟอง/รอยแตก'],['H₂S','TSI','+ ดำตามรอยแทง'],['Motile','36°C 24 ชม.','+ เชื้อแพร่ออกจากรอยแทง'],['Indole','Tryptone broth','− ไม่เกิดวง (เข้าได้กับ Salmonella)'],['L-lysine','36°C 24 ชม.','+ ม่วง / − เหลือง'],['Urea','','− เหลือง (เข้าได้กับ Salmonella)'],['β-galactosidase','','− ไม่เกิดสีเหลือง'],['Auto-agglutination','โคโลนี + NaCl','− ไม่จับกลุ่ม'],['Antiserum','โคโลนี + แอนติซีรัม','+ จับกลุ่ม']]},
+vib:{n:'Vibrio cholerae',m:'APW → TCBS/CPC → Biochem',c:{f:[[0,'ตัวอย่าง 25 g ใส่ APW 225 ml → บ่ม 35°C 24 ชม.'],[1,'1 loop full streak plate บน TCBS และ CPC → 36°C 24 ชม.'],[2,'พบโคโลนีสีเหลืองหรือที่สงสัยจึงทำ Biochem (ไม่พบจบ lab) → บ่ม 35°C 24 ชม.'],[3,'อ่านผล → รายงาน Vibrio cholerae']]},
+b:[['TSI','36°C 24 ชม.','K=แดง, A=เหลือง, ไม่เกิดแก๊ส, ไม่เกิด H₂S'],['Indole','Tryptone broth','+ วงแหวนแดง'],['L-lysine','36°C 24 ชม.','+ ม่วง'],['Oxidase','','+ ม่วงเข้มภายใน 10 วินาที'],['Inositol','','− ไม่เปลี่ยนสี'],['Nitrate / Ornithine','','Nitrate + แดง / Ornithine + ม่วง'],['Halotolerance (NaCl %)','','0,1,3,6 = + ; 8,10 = −']]},
+cp:{n:'Clostridium perfringens',m:'TPC + TSC (anaerobic)',c:{f:[[0,'ดูดตัวอย่างจากถุง bag filter 3 ml แบ่งใส่ plate เปล่า 3 plate (plate ละ 1 ml) → pour plate ด้วย TPC รอ 2–3 นาที → เททับด้วย TSC รออีก 2–3 นาที → บ่ม 36°C 24 ชม. แบบไร้อากาศ'],[1,'อ่านผล TSC (ไม่มีโคโลนีจบ lab) → นับโคโลนีสีดำ เลือก 5 โคโลนีทำ Biochem'],[2,'อ่านผล Biochem ทั้ง 4 หลอด → คำนวณ CFU → รายงาน C. perfringens']]},
+b:[['Motility','35°C 24 ชม.','− อาหารรอบรอยแทงใส'],['Nitrate','35°C 24 ชม.','+ แดง/ชมพู (หรือเติมผง Zinc รอ 10 นาที แล้วยังไม่แดง)'],['Lactose','35°C 24 ชม.','+ เปลี่ยนเป็นเหลือง'],['Gelatin','แช่ 5°C ~1 ชม.','+ เป็นของเหลว']]},
+sa:{n:'S. aureus',m:'Baird-Parker (BP) → Coagulase',c:{
+w:[[0,'กรองน้ำ 100 ml ผ่านกระดาษกรอง 0.22 µm → วางบน BP plate เล็ก → บ่ม 35°C 24–48 ชม.'],[1,'เลือก 1 โคโลนีที่สงสัย ยืนยันผลชีวเคมี → รายงาน S. aureus']],
+m:[[0,'นม undiluted 1 ml ใส่ BP 3 plate (0.3 / 0.3 / 0.4 ml) → spread plate จนแห้ง → บ่ม 36°C 48 ชม.'],[2,'เลือก 1 โคโลนี ยืนยันชีวเคมี → รายงาน S. aureus']],
+f:[[0,'ดูดจากถุง bag filter 1 ml ใส่ BP 3 plate (0.4 / 0.3 / 0.3 ml ตามลำดับ) → spread จนแห้ง → บ่ม 36°C 48 ชม.'],[2,'อ่านผล เลี้ยงโคโลนีสงสัยใน BHI 36°C 6 ชม.'],[2,'เติมลงใน Coagulase → 36°C 6 ชม. อ่านผล + พลาสมาแข็งตัว'],[2,'คำนวณ CFU → รายงาน S. aureus']]}},
+bc:{n:'Bacillus cereus',m:'MYP → Biochem',c:{
+m:[[0,'นม undiluted 1 ml ใส่ MYP 3 plate (0.3 / 0.3 / 0.4 ml) → spread จนแห้ง → บ่ม 30°C 24 ชม.'],[1,'เลือก 1 โคโลนี ยืนยันชีวเคมี → รายงาน B. cereus']],
+f:[[0,'ดูดจากถุง bag filter 1 ml ใส่ MYP 3 plate (0.4/0.3/0.3 ml) → spread → บ่ม 30°C 24 ชม.'],[1,'อ่านผล เลี้ยงโคโลนีสงสัยใน TSB 30°C 24 ชม.'],[2,'นำมาทำ Biochem ตามตาราง'],[3,'อ่านผล → คำนวณ CFU → รายงาน B. cereus']]},
+b:[['NO₃ (Nitrate)','35°C 24 ชม.','+ แดง'],['Glucose','35°C 24 ชม.','+ เหลือง'],['Hemolysis','blood agar 35°C 24 ชม.','+ วงใสรอบโคโลนี'],['VP','35°C 48 ชม.','+ แดง'],['Rhizoid','35°C 48–72 ชม.','+ โคโลนีแผ่เป็นราก'],['Motile','30°C 24 ชม.','+ เคลื่อนที่'],['Tyrosine','30°C 48–72 ชม.','+ วงใสรอบโคโลนี'],['Lysozyme','35°C 24 ชม.','+ ขุ่นในหลอด']]},
+lis:{n:'Listeria monocytogenes',m:'½ Fraser → Fraser → BLA/OX',c:{
+m:[[0,'นม undiluted 25 ml ใส่ ½ Fraser 225 ml → บ่ม 30°C 24 ชม.'],[1,'ดูด 100 µl ใส่ Fraser → 36°C 24 ชม. และ 1 loop full จาก ½ Fraser streak BLA และ OX → 36°C 48 ชม.'],[2,'1 loop full จาก Fraser streak BLA และ OX → 36°C 48 ชม.'],[4,'อ่าน plate เลือก 1 โคโลนีสงสัย ทำ Biochem → รายงาน L. monocytogenes']],
+f:[[0,'ตัวอย่างจาก beaker 25 ml ใส่ ½ Fraser 225 ml → 30°C 24 ชม.'],[1,'ดู 100 µl ใส่ Fraser → 36°C 24 ชม. / 1 loop full จาก ½ Fraser streak BLA และ OX → 36°C 48 ชม.'],[2,'1 loop full จาก Fraser streak BLA และ OX → 36°C 48 ชม.'],[4,'อ่าน plate; พบโคโลนีสงสัยทำ Biochem'],[5,'อ่านผล Biochem ทั้งหมด → รายงาน L. monocytogenes']]},
+b:[['Hemolysis','36°C 24 ชม.','+ วงใสแคบๆ รอบรอยแทง'],['Mannitol','36°C 24–48 ชม.','− เป็นสีม่วง'],['Rhamnose','36°C 24–48 ชม.','+ เหลือง'],['Xylose','25°C 24–48 ชม.','− เป็นสีม่วง'],['Motile','','+ โตแผ่เป็นร่ม'],['Catalase','H₂O₂','+ มีฟอง'],['CAMP test','กับ S. aureus','+ hemolysis ขยายเป็นรูปหัวลูกศร']]},
+sa_e:{n:'S. aureus · Enrichment',m:'อาหาร SA → BP (รายงานพบ/ไม่พบ)',c:{mu:[[0,'นม undiluted 0.2 ml ใส่อาหาร SA หลอดละ 0.1 ml 2 หลอด → บ่ม 36°C 48 ชม.'],[2,'1 loop full ลง BP → บ่ม 36°C 48 ชม.'],[4,'อ่านผล → รายงาน พบ/ไม่พบ S. aureus']]}},
+bc_e:{n:'B. cereus · Enrichment',m:'TSB+Polymyxin B → MYP (รายงานพบ/ไม่พบ)',c:{mu:[[0,'นม undiluted 0.2 ml ใส่ TSB+Polymyxin B หลอดละ 0.1 ml 2 หลอด → บ่ม 36°C 48 ชม.'],[2,'1 loop full ลง MYP → บ่ม 30°C 24 ชม.'],[3,'อ่านผล → รายงาน พบ/ไม่พบ B. cereus']]}},
+tpc:{n:'TPC (จำนวนจุลินทรีย์ทั้งหมด)',m:'Pour plate TPC',c:{m:[[0,'ดูดนมจากขวด 10⁻¹ และ 10⁻² ระดับละ 2 ml ใส่ plate เปล่าระดับละ 2 plate (plate ละ 1 ml)'],[0,'Pour plate ด้วยอาหาร TPC ปล่อยให้แข็งตัว → บ่ม 32°C 48 ชม.'],[2,'นับจำนวนโคโลนี (CFU) แล้วรายงานผล']]}},
+ym:{n:'ยีสต์และรา',m:'DG-18',c:{f:[[0,'ตัวอย่าง 50 g + peptone 0.1% 450 ml ใน bag mix → Bagmixer 2 นาที → ดู 3 ml ใส่ plate เปล่า 3 plate (plate ละ 1 ml)'],[0,'Pour plate ด้วย DG-18 ตั้งทิ้งไว้จนแข็ง → บ่ม 25°C 5–7 วัน'],[5,'อ่านผล นับยีสต์และรา คำนวณและรายงานผล']]}}
+};
+let code='W',sub='m',tabn=1,done={},open_={};
+const grp=()=>{let g=S[code][1];return g==='m'&&sub==='u'?'mu':g};
+function steps(id,g){const o=O[id],c=o.c;let s=c[g]||(g==='mu'?c.m:0)||c[g==='mu'?'m':g]||[];if(o.common)s=s.concat(o.common);return s.slice().sort((a,b)=>a[0]-b[0])}
+function render(){
+ document.getElementById('codes').innerHTML=Object.keys(S).map(k=>`<button class="${k===code?'on':''}" onclick="pick('${k}')"><em>${S[k][2]}</em><b>${k}</b><span>${S[k][0]}</span></button>`).join('');
+ document.getElementById('sub').innerHTML=code==='M'?`<div class="codes"><button class="${sub==='m'?'on':''}" onclick="sub='m';render()">นมพาสเจอร์ไรส์</button><button class="${sub==='u'?'on':''}" onclick="sub='u';render()">นม UHT</button></div>`:'';
+ const g=grp(),isI=code==='I';
+ let p=g==='w'?(isI?PREP.wI:PREP.w):PREP[g==='mu'?'m':g];
+ let w='';
+ document.getElementById('info').innerHTML=`<div class="card"><b>${S[code][2]} วิธีเก็บและเตรียมตัวอย่าง · ${S[code][0]}</b><br>${p}</div>`+w;
+ const ids=G[g];
+ let h='<div class="mu">แตะชื่อเชื้อเพื่อดูขั้นตอน (ติ๊กเช็กลิสต์ได้)</div>';
+ ids.forEach(id=>{const o=O[id],st=steps(id,g),k=code+sub+id;
+  h+=`<details ${open_[k]?'open':''} ontoggle="open_['${k}']=this.open"><summary>🧪 ${o.n} <i>${o.m}</i><em class="pg">${st.filter((s,i)=>done[k+i]).length}/${st.length}</em></summary><div class="in">`+
+  st.map((s,i)=>`<label class="st ${done[k+i]?'ok':''}"><input type="checkbox" ${done[k+i]?'checked':''} onchange="done['${k+i}']=this.checked;render()"><span class="d">Day ${s[0]}</span><span>${s[1]}</span></label>`).join('');
+  if(o.b)h+=`<h2>Biochem ยืนยันผล</h2><div class="tw"><table><tr><th>ทดสอบ</th><th>วิธี/บ่ม</th><th>ผลอ่าน</th></tr>${o.b.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>`;
+  h+='</div></details>'});
+ document.getElementById('v1').innerHTML=h;
+  let days={};
+ ids.forEach(id=>steps(id,g).forEach(s=>{(days[s[0]]=days[s[0]]||[]).push([O[id].n,s[1]])}));
+ document.getElementById('v2').innerHTML=`<div class="card"><b>${code}</b> · ${S[code][0]}${code==='M'?(sub==='u'?' (UHT)':' (พาสเจอร์ไรส์)'):''}</div>`+Object.keys(days).sort((a,b)=>a-b).map(d=>`<h2>Day ${d}</h2><div class="tw"><table>${days[d].map(r=>`<tr><td style="width:28%"><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</table></div>`).join('')+'<p class="noprint"><button class="btn" onclick="print()">พิมพ์แผนงาน</button></p>';
+}
+function pick(k){code=k;render()}
+function tab(n){tabn=n;v1.hidden=n!==1;v2.hidden=n!==2;t1.className=n===1?'on':'';t2.className=n===2?'on':''}
+render();
+</script></body></html>
